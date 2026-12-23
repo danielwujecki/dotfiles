@@ -21,9 +21,9 @@
 ;; See 'C-h v doom-font' for documentation and more examples of what they
 ;; accept. For example:
 
-(setq doom-font (font-spec :family "Iosevka Medium" :size 16)
+(setq doom-font (font-spec :family "Iosevka Nerd Font Mono" :size 16)
       doom-variable-pitch-font (font-spec :family "SF Pro" :size 16)
-      doom-big-font (font-spec :family "Iosevka Medium" :size 28))
+      doom-big-font (font-spec :family "Iosevka Nerd Font Mono" :size 28))
 ;;(setq doom-font (font-spec :family "JetBrains Mono" :size 18)
 ;;      doom-variable-pitch-font (font-spec :family "SF Pro" :size 18)
 ;;      doom-big-font (font-spec :family "JetBrains Mono" :size 28))
