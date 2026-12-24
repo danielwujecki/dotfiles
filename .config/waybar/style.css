@@ -1,0 +1,131 @@
+/* Waybar für niri. Farben passend zu kitty.conf und dem focus-ring in niri. */
+@define-color fg        #eaeaea;
+@define-color fg_dim    #a6a6a6;
+@define-color bg        #1b1918;
+@define-color glass     alpha(#1b1918, 0.70);   /* kleiner = mehr Glas, größer = besser lesbar */
+@define-color purple    #61538d;   /* = focus-ring active-color in niri */
+@define-color lilac     #b7a9e3;   /* aufgehellt, für Icons und Akzente */
+@define-color green     #8ae234;
+@define-color yellow    #fce94f;
+@define-color red       #ef6b6b;
+
+* {
+    font-family: "SF Pro Text", "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    font-feature-settings: "tnum";  /* gleich breite Ziffern, nichts springt */
+    min-height: 0;
+    min-width: 0;
+}
+
+window#waybar {
+    background: @glass;
+    color: @fg;
+    border-bottom: 1px solid alpha(@fg, 0.10);
+}
+
+/* ---- Gruppen ----------------------------------------------------------- */
+/* Außenabstand so, dass der Inhalt mit den Fenstern fluchtet (niri: gaps 12) */
+#apps   { padding: 0 0 0 4px; }
+#status { padding: 0 5px 0 0; }
+#clock  { padding: 0 16px; }
+
+/* ---- Launcher ---------------------------------------------------------- */
+#custom-launcher {
+    color: @lilac;
+    font-size: 18px;
+    padding: 0 12px 0 10px;
+    transition: color 0.2s ease;
+}
+#custom-launcher:hover { color: @fg; }
+
+/* ---- Workspaces mit App-Icons ------------------------------------------ */
+#workspaces button {
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+    box-shadow: none;
+    outline: none;
+    text-shadow: none;
+    padding: 0;
+}
+
+/* ein Block pro Workspace: links die Nummer (Hintergrundbild), dann die Icons */
+#workspaces button.niri-workspace {
+    background-repeat: no-repeat;
+    background-size: 9px 13.5px;
+    background-position: 8px center;
+    margin: 3px 2px;
+    padding: 0 4px 0 21px;
+    min-width: 4px;
+    opacity: 0.85;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+#workspaces button.niri-workspace:hover {
+    background-color: alpha(@fg, 0.08);
+    opacity: 1;
+}
+#workspaces button.niri-workspace.active {
+    background-color: @purple;
+    opacity: 1;
+}
+#workspaces button.niri-workspace.urgent {
+    background-color: alpha(@red, 0.35);
+    opacity: 1;
+}
+
+/* einzelnes Fenster; der Strich markiert das fokussierte */
+#workspaces button.niri-taskbar-btn {
+    padding: 0 4px;
+    border-radius: 5px;
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 12px 2px;
+}
+#workspaces button.niri-taskbar-btn:hover   { background-color: alpha(@fg, 0.12); }
+#workspaces button.niri-taskbar-btn.focused { background-image: linear-gradient(@lilac, @lilac); }
+
+/* ---- Tray, gehört optisch zu den Fenstern ------------------------------ */
+#tray {
+    margin: 7px 0 7px 6px;
+    padding: 0 10px 0 12px;
+    border-left: 1px solid alpha(@fg, 0.16);
+}
+#tray > .passive         { -gtk-icon-effect: dim; }
+#tray > .needs-attention { background-color: alpha(@red, 0.35); border-radius: 5px; }
+
+/* ---- Status ------------------------------------------------------------ */
+#cpu, #memory, #pulseaudio, #backlight, #battery {
+    padding: 0 9px;
+}
+#cpu { min-width: 48px; }
+
+#battery.charging { color: @green; }
+#cpu.warning, #memory.warning, #battery.warning:not(.charging)    { color: @yellow; }
+#cpu.critical, #memory.critical, #battery.critical:not(.charging) { color: @red; }
+#pulseaudio.muted                { color: @fg_dim; }
+
+/* ---- Tooltips und Tray-Menüs ------------------------------------------- */
+tooltip, #tray menu {
+    background-color: @bg;
+    border: 1px solid alpha(@fg, 0.14);
+    border-radius: 8px;
+    color: @fg;
+}
+tooltip label { padding: 4px; }
+#tray menu menuitem       { padding: 5px 10px; border-radius: 5px; }
+#tray menu menuitem:hover { background-color: @purple; }
+
+/* ---- Workspace-Nummern -------------------------------------------------- */
+/* Als Bilder, weil Waybar das Text-Label ausblendet, sobald die App-Icons aktiv
+   sind. Ohne Nummern: diesen Block löschen und oben bei
+   button.niri-workspace das padding auf 0 4px setzen. */
+#workspaces #niri-workspace-1 { background-image: url("numbers/1.svg"); }
+#workspaces #niri-workspace-2 { background-image: url("numbers/2.svg"); }
+#workspaces #niri-workspace-3 { background-image: url("numbers/3.svg"); }
+#workspaces #niri-workspace-4 { background-image: url("numbers/4.svg"); }
+#workspaces #niri-workspace-5 { background-image: url("numbers/5.svg"); }
+#workspaces #niri-workspace-6 { background-image: url("numbers/6.svg"); }
+#workspaces #niri-workspace-7 { background-image: url("numbers/7.svg"); }
+#workspaces #niri-workspace-8 { background-image: url("numbers/8.svg"); }
+#workspaces #niri-workspace-9 { background-image: url("numbers/9.svg"); }

@@ -1,8 +1,6 @@
 configuration {
-	modi: "drun,window";
+	modi: "drun";
     display-drun: "Apps:";
-    display-window: "Running:";
-    display-run: "run:";
 
 	show-icons: true;
     icon-theme: "Tela dark";

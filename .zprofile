@@ -4,6 +4,7 @@ if [[ -x /usr/bin/pyenv || -x $HOME/.pyenv/bin/pyenv ]] ; then
   eval "$(pyenv init --path)"
 fi
 
-if [[ ! $DISPLAY && ($XDG_VTNR -eq 1 || $XDG_VTNR -eq 5) ]]; then
-  exec startx > "$HOME/.cache/startx.log" 2>&1
+if [[ -z $WAYLAND_DISPLAY && $XDG_VTNR -eq 1 ]]; then
+  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+  exec niri --session > "$HOME/.cache/niri.log" 2>&1
 fi

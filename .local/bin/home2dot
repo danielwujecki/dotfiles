@@ -43,4 +43,4 @@ while read -r rep fs ; do
     [[ $fs = $dst && -d $dst ]] && dst="$(dirname $dst)"
 
     cp -rv "$fs" "$dst"
-done <<< "$(egrep -v '^\s*#' "$SYNCFILE")"
+done <<< "$(grep -vE '^\s*#' "$SYNCFILE")"

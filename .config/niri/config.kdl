@@ -1,0 +1,334 @@
+//  _ __ (_)_ __(_)
+// | '_ \| | '__| |
+// | | | | | |  | |
+// |_| |_|_|_|  |_|
+//
+// Prüfen nach jeder Änderung:  niri validate
+
+// ------------------------------------------------------------------ Eingabe
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+            variant "intl"
+            options "caps:escape,compose:ralt"
+        }
+
+        numlock
+    }
+
+    // Next sections include libinput settings.
+    touchpad {
+        // off
+        // tap
+        dwt      // disable while typing
+        dwtp     // disable while trackpointing
+        // drag false
+        // drag-lock
+        natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        scroll-method "two-finger"
+        disabled-on-external-mouse
+    }
+
+    mouse {
+        // natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "no-scroll"
+    }
+
+    trackpoint {
+        // off
+        // natural-scroll
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "on-button-down"
+        // scroll-button 273
+        // scroll-button-lock
+        // middle-emulation
+    }
+
+    // Uncomment this to make the mouse warp to the center of newly focused windows.
+    warp-mouse-to-focus
+
+    // Focus windows and outputs automatically when moving the mouse into them.
+    // Setting max-scroll-amount="0%" makes it work only on windows already fully on screen.
+    // focus-follows-mouse max-scroll-amount="0%"
+}
+
+// ------------------------------------------------------------------ Cursor
+cursor {
+    xcursor-theme "McMojave-cursors"
+    xcursor-size 24
+    hide-when-typing
+}
+
+// ------------------------------------------------------------------ Monitore
+
+// You can configure outputs by their name, which you can find
+// by running `niri msg outputs` while inside a niri instance.
+output "eDP-1" {
+    mode "2560x1440"
+    scale 1.1
+    transform "normal"
+
+    // Position of the output in the global coordinate space.
+    // This affects directional monitor actions like "focus-monitor-left", and cursor movement.
+    // The cursor can only move between directly adjacent outputs.
+    // Output scale and rotation has to be taken into account for positioning:
+    // outputs are sized in logical, or scaled, pixels.
+    // For example, a 3840×2160 output with scale 2.0 will have a logical size of 1920×1080,
+    // so to put another output directly adjacent to it on the right, set its x to 1920.
+    // If the position is unset or results in an overlap, the output is instead placed
+    // automatically.
+    position x=1280 y=0
+}
+
+// ------------------------------------------------------------------ Layout
+
+layout {
+    gaps 12
+
+    // When to center a column when changing focus, options are:
+    // - "never", default behavior, focusing an off-screen column will keep at the left
+    //   or right edge of the screen.
+    // - "always", the focused column will always be centered.
+    // - "on-overflow", focusing a column will center it if it doesn't fit
+    //   together with the previously focused column.
+    center-focused-column "on-overflow"
+
+    // You can customize the widths that "switch-preset-column-width" (Mod+R) toggles between.
+    preset-column-widths {
+        // Proportion sets the width as a fraction of the output width, taking gaps into account.
+        // For example, you can perfectly fit four windows sized "proportion 0.25" on an output.
+        // The default preset widths are 1/3, 1/2 and 2/3 of the output.
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+
+        // Fixed sets the width in logical pixels exactly.
+        // fixed 1920
+    }
+
+    // You can also customize the heights that "switch-preset-window-height" (Mod+Ctrl+Shift+R) toggles between.
+    // preset-window-heights { }
+
+    // You can change the default width of the new windows.
+    default-column-width { proportion 0.5; }
+    // If you leave the brackets empty, the windows themselves will decide their initial width.
+    // default-column-width {}
+
+    // You can change how the focus ring looks.
+    focus-ring {
+        // off
+        width 4
+        active-color "#61538d"
+        inactive-color "#2b2928"
+    }
+
+    // You can also add a border. It's similar to the focus ring, but always visible.
+    border {
+         off
+    }
+
+    // Struts shrink the area occupied by windows, similarly to layer-shell panels.
+    struts {
+        // left 64
+        // right 64
+        // top 64
+        // bottom 64
+    }
+}
+
+hotkey-overlay {
+    // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
+    skip-at-startup
+}
+
+// ask the clients to omit their client-side decorations if possible.
+prefer-no-csd
+
+screenshot-path "~/Bilder/screenshots/%Y-%m-%d-%H%M%S_screenshot.png"
+
+// ------------------------------------------------------------------ Fensterregeln
+
+// Open the Firefox picture-in-picture player as floating by default.
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// block out password managers from screen capture.
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    block-out-from "screen-capture"
+}
+
+// enable rounded corners for all windows.
+window-rule {
+    geometry-corner-radius 4
+    clip-to-geometry true
+}
+
+// ------------------------------------------------------------------ Tastenkürzel
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // --- Programme -----------------------------------------------------
+    Mod+Return       repeat=true                    { spawn "kitty"; }
+    Mod+Shift+Return repeat=false                   { spawn "emacsclient" "-c" "-a" ""; }
+    Mod+D            repeat=false                   { spawn "rofi" "-show" "drun"; }
+    //Mod+Shift+M      repeat=false                   { spawn "birdtray" "-t"; }
+    Mod+W            repeat=false                   { spawn-sh "$HOME/.local/bin/wallpaper"; }
+
+    // --- Fenster Management -------------------------------------------
+    Mod+Tab          repeat=false                   { toggle-overview; } // ersetzt rofi -show window
+    Mod+Shift+Q      repeat=false                   { close-window; }
+    Mod+Shift+D      repeat=false                   { spawn-sh "kill -9 $(niri msg -j focused-window | jq .pid)"; }
+    Mod+Alt+E        repeat=false                   { quit; }
+    Ctrl+Alt+Delete  repeat=false                   { quit; }
+
+    // --- Fokus (bspwm: super+shift+hjkl) -------------------------------
+    Mod+Shift+H                                     { focus-column-left; }
+    Mod+Shift+J                                     { focus-window-down; }
+    Mod+Shift+K                                     { focus-window-up; }
+    Mod+Shift+L                                     { focus-column-right; }
+    Mod+Home                                        { focus-column-first; }
+    Mod+End                                         { focus-column-last; }
+
+    Mod+Shift+I                                     { focus-workspace-down; }
+    Mod+Shift+U                                     { focus-workspace-up; }
+
+    // --- Verschieben (bspwm: super+alt+hjkl) ---------------------------
+    Mod+Alt+H                                       { move-column-left; }
+    Mod+Alt+J                                       { move-window-down; }
+    Mod+Alt+K                                       { move-window-up; }
+    Mod+Alt+L                                       { move-column-right; }
+    Mod+Alt+Home                                    { move-column-to-first; }
+    Mod+Alt+End                                     { move-column-to-last; }
+
+    Mod+Alt+I                                       { move-column-to-workspace-down; }
+    Mod+Alt+U                                       { move-column-to-workspace-up; }
+    Mod+Ctrl+I                                      { move-workspace-down; }
+    Mod+Ctrl+U                                      { move-workspace-up; }
+
+    // Fenster in Spalte aufnehmen / herauslösen (ersetzt Preselection)
+    Mod+Comma                                       { consume-window-into-column; }
+    Mod+Period                                      { expel-window-from-column; }
+    Mod+BracketLeft                                 { consume-or-expel-window-left; }
+    Mod+BracketRight                                { consume-or-expel-window-right; }
+
+    // --- Monitor -------------------------------------------------------
+    Mod+Shift+Tab                                   { move-workspace-to-monitor-next; }
+    Mod+Shift+Left                                  { focus-monitor-left; }
+    Mod+Shift+Down                                  { focus-monitor-down; }
+    Mod+Shift+Up                                    { focus-monitor-up; }
+    Mod+Shift+Right                                 { focus-monitor-right; }
+    Mod+Shift+Ctrl+Left                             { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Down                             { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+Up                               { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+Right                            { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+H                                { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+J                                { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+K                                { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+L                                { move-column-to-monitor-right; }
+
+    // --- Mouse Control -------------------------------------------------
+    Mod+WheelScrollDown cooldown-ms=150             { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150             { focus-workspace-up; }
+    Mod+WheelScrollRight                            { focus-column-right; }
+    Mod+WheelScrollLeft                             { focus-column-left; }
+    Mod+Shift+WheelScrollDown                       { focus-column-right; }
+    Mod+Shift+WheelScrollUp                         { focus-column-left; }
+
+    // --- Workspaces ----------------------------------------------------
+    Mod+1                                           { focus-workspace 1; }
+    Mod+2                                           { focus-workspace 2; }
+    Mod+3                                           { focus-workspace 3; }
+    Mod+4                                           { focus-workspace 4; }
+    Mod+5                                           { focus-workspace 5; }
+    Mod+6                                           { focus-workspace 6; }
+    Mod+7                                           { focus-workspace 7; }
+    Mod+8                                           { focus-workspace 8; }
+    Mod+9                                           { focus-workspace 9; }
+    Mod+Shift+1                                     { move-column-to-workspace 1 focus=false; }
+    Mod+Shift+2                                     { move-column-to-workspace 2 focus=false; }
+    Mod+Shift+3                                     { move-column-to-workspace 3 focus=false; }
+    Mod+Shift+4                                     { move-column-to-workspace 4 focus=false; }
+    Mod+Shift+5                                     { move-column-to-workspace 5 focus=false; }
+    Mod+Shift+6                                     { move-column-to-workspace 6 focus=false; }
+    Mod+Shift+7                                     { move-column-to-workspace 7 focus=false; }
+    Mod+Shift+8                                     { move-column-to-workspace 8 focus=false; }
+    Mod+Shift+9                                     { move-column-to-workspace 9 focus=false; }
+    Mod+Alt+1                                       { move-column-to-workspace 1; }
+    Mod+Alt+2                                       { move-column-to-workspace 2; }
+    Mod+Alt+3                                       { move-column-to-workspace 3; }
+    Mod+Alt+4                                       { move-column-to-workspace 4; }
+    Mod+Alt+5                                       { move-column-to-workspace 5; }
+    Mod+Alt+6                                       { move-column-to-workspace 6; }
+    Mod+Alt+7                                       { move-column-to-workspace 7; }
+    Mod+Alt+8                                       { move-column-to-workspace 8; }
+    Mod+Alt+9                                       { move-column-to-workspace 9; }
+
+    // --- Layout ----------------------            ----------------------------------
+    Mod+M                                           { maximize-window-to-edges; }
+    Mod+C                                           { center-column; }
+    Mod+Shift+C                                     { center-visible-columns; }
+    Mod+F                                           { maximize-column; }
+    Mod+Shift+F                                     { fullscreen-window; }
+    Mod+Ctrl+F                                      { expand-column-to-available-width; }
+    Mod+T                                           { toggle-window-floating; }
+    Mod+Shift+T                                     { switch-focus-between-floating-and-tiling; }
+
+    // --- Width and Height ------------            ----------------------------------
+    Mod+R                                           { switch-preset-column-width; }
+    Mod+Shift+R                                     { switch-preset-column-width-back; }
+    Mod+Minus                                       { set-column-width "-10%"; }
+    Mod+Equal                                       { set-column-width "+10%"; }
+    Mod+Shift+Minus                                 { set-window-height "-10%"; }
+    Mod+Shift+Equal                                 { set-window-height "+10%"; }
+
+    // --- Special -------------------------------------------------------
+    Print                                           { screenshot; }
+    Mod+Print                                       { screenshot-screen; }
+    Mod+Shift+Print                                 { screenshot-window; }
+
+    Mod+L                                           { spawn-sh "$HOME/.local/bin/lock"; }
+    Mod+Shift+S                                     { spawn "systemctl" "suspend"; }
+    //Mod+Alt+S                                       { spawn "systemctl" "hibernate"; }
+    Mod+Shift+P                                     { power-off-monitors; }
+    Mod+Escape allow-inhibiting=false               { toggle-keyboard-shortcuts-inhibit; }
+
+    // --- Audio / Helligkeit --------------------------------------------
+    XF86AudioRaiseVolume    allow-when-locked=true  { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
+    XF86AudioLowerVolume    allow-when-locked=true  { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute           allow-when-locked=true  { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute        allow-when-locked=true  { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+
+    XF86MonBrightnessUp     allow-when-locked=true  { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown   allow-when-locked=true  { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+}
+
+// ------------------------------------------------------------------ Environment
+environment {
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    QT_QPA_PLATFORM "wayland;xcb"
+    _JAVA_AWT_WM_NONREPARENTING "1"
+}
+
+// ------------------------------------------------------------------ Autostart
+
+spawn-at-startup "waybar"
+spawn-at-startup "keepassxc"
+spawn-at-startup "nm-applet" "--indicator"
+spawn-at-startup "blueman-applet"
+spawn-at-startup "gammastep-indicator"
+spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
+spawn-at-startup "swayidle" "-w" "timeout" "300" "$HOME/.local/bin/lock" "timeout" "305" "niri msg action power-off-monitors" "before-sleep" "$HOME/.local/bin/lock"
+
+spawn-sh-at-startup "$HOME/.local/bin/wallpaper"
+spawn-at-startup "brightnessctl" "set" "16970"

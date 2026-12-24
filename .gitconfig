@@ -17,6 +17,7 @@
     ci  = commit -m
     sub = submodule update --init --recursive
     br  = branch -avv
+    gr = log --oneline --graph
 [pager]
     branch = false
 #[difftool]

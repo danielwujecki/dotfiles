@@ -1,0 +1,115 @@
+// -*- mode: jsonc -*-
+// Waybar für niri: eine flache, bündige Leiste mit Blur. Benötigt Waybar >= 0.16.0 (workspace-taskbar).
+// Neu laden nach Änderungen:  killall -SIGUSR2 waybar
+{
+    "layer": "top",
+    "position": "top",
+    // bündig am Rand: maximierte Fenster (Mod+M) schließen nahtlos an
+    "height": 30,
+    // echter Blur, braucht niri >= 26.04. Deckkraft: @glass in style.css
+    "blur": true,
+    "spacing": 0,
+
+    "modules-left": ["group/apps"],
+    "modules-center": ["clock"],
+    "modules-right": ["group/status"],
+
+    // ---------------------------------------------------------------- Gruppen
+    "group/apps": {
+        "orientation": "horizontal",
+        "modules": ["custom/launcher", "niri/workspaces", "tray"]
+    },
+    "group/status": {
+        "orientation": "horizontal",
+        "modules": ["cpu", "memory", "pulseaudio", "backlight", "battery"]
+    },
+
+    // ----------------------------------------------------------------- Links
+    "custom/launcher": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "rofi -show drun"
+    },
+
+    // Ein Block pro Workspace mit den echten App-Icons, sortiert wie die Spalten in niri.
+    // Klick: Fenster fokussieren, Mittelklick: Fenster schließen, Hover: Fenstertitel.
+    // Waybar blendet das Text-Label hier aus, die Nummern kommen daher aus style.css.
+    "niri/workspaces": {
+        "hide-empty": true,
+        "workspace-taskbar": {
+            "enable": true,
+            "icon-size": 18
+        }
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 10
+    },
+
+    // ----------------------------------------------------------------- Mitte
+    "clock": {
+        "locale": "de_DE.UTF-8",
+        "interval": 30,
+        "format": "<span alpha='80%'>{0:L%a, %d. %b}</span>  <b>{0:%H:%M}</b>",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "format": {
+                "months": "<b>{}</b>",
+                "weekdays": "<span color='#a6a6a6'>{}</span>",
+                "today": "<span color='#b7a9e3'><b><u>{}</u></b></span>"
+            }
+        }
+    },
+
+    // ---------------------------------------------------------------- Rechts
+    "cpu": {
+        "interval": 2,
+        "format": "<span color='#b7a9e3'>󰻠</span>  {usage}%",
+        "states": { "warning": 75, "critical": 90 },
+        "tooltip": false,
+        "on-click": "kitty -e htop"
+    },
+    "memory": {
+        "interval": 5,
+        "format": "<span color='#b7a9e3'>󰍛</span>  {used:0.1f}G",
+        "states": { "warning": 75, "critical": 90 },
+        "tooltip-format": "{used:0.1f} von {total:0.1f} GiB belegt\nSwap: {swapUsed:0.1f} GiB",
+        "on-click": "kitty -e htop"
+    },
+    // Mikrofon taucht nur auf, wenn es stummgeschaltet ist.
+    "pulseaudio": {
+        "format": "<span color='#b7a9e3'>{icon}</span>  {volume}%{format_source}",
+        "format-bluetooth": "<span color='#b7a9e3'>{icon}󰂯</span>  {volume}%{format_source}",
+        "format-muted": "󰝟  {volume}%{format_source}",
+        "format-source": "",
+        "format-source-muted": "  <span color='#ef6b6b'>󰍭</span>",
+        "format-icons": {
+            "headphone": "󰋋",
+            "headset": "󰋎",
+            "hands-free": "󰋎",
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "scroll-step": 5,
+        "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        "on-click-right": "pavucontrol"
+    },
+    "backlight": {
+        "device": "intel_backlight",
+        "format": "<span color='#b7a9e3'>{icon}</span>  {percent}%",
+        "format-icons": ["󰃞", "󰃟", "󰃠"],
+        "scroll-step": 5,
+        "min-brightness": 1,
+        "tooltip": false
+    },
+    "battery": {
+        "states": { "warning": 30, "critical": 15 },
+        "format": "<span color='#b7a9e3'>{icon}</span>  {capacity}%",
+        "format-warning": "{icon}  {capacity}%",
+        "format-critical": "{icon}  {capacity}%",
+        "format-charging": "󰂄  {capacity}%",
+        "format-plugged": "<span color='#b7a9e3'>󰚥</span>  {capacity}%",
+        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "tooltip-format": "{timeTo}\n{power:0.1f} W"
+    }
+}
